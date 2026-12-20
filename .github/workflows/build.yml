@@ -1,3 +1,4 @@
+
 name: Build FishingGame IPA
 
 on:
@@ -9,8 +10,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract game
-        run: unzip -q "FishingGame_iPhone_CloudBuild(1).zip" -d project
+      - name: Find and extract game
+        run: |
+          echo "Repository files:"
+          ls -la
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP archive not found!"
+            exit 1
+          fi
+          echo "Found: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d project
 
       - name: Build IPA
         run: |
