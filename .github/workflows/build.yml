@@ -1,0 +1,25 @@
+name: Build FishingGame IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract game
+        run: unzip -q "FishingGame_iPhone_CloudBuild(1).zip" -d project
+
+      - name: Build IPA
+        run: |
+          xcodebuild -project project/FishingGame.xcodeproj -scheme FishingGame -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/FishingGame.app Payload/
+          zip -r FishingGame-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FishingGame-unsigned-IPA
+          path: FishingGame-unsigned.ipa
